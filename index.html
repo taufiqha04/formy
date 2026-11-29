@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekali Isi — Prototipe Form &amp; Upload Gambar</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#fff; --ink:#0f172a; --muted:#64748b; --faint:#94a3b8;
+  --line:#e4e8f0; --line-strong:#cfd7e5;
+  --brand:#4f46e5; --brand-dark:#4338ca; --brand-soft:#eef2ff;
+  --ok:#047857; --ok-soft:#e9fbf3;
+  --warn:#a16207; --warn-soft:#fef8e7;
+  --bad:#b91c1c; --bad-soft:#fef2f2;
+  --r:14px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow:0 2px 4px rgba(15,23,42,.04),0 18px 36px -24px rgba(15,23,42,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:clamp(1.5rem,1.1rem + 1.4vw,2rem)}
+h2{font-size:1.2rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.tiny{font-size:.78rem}
+.strong{font-weight:650}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
+.center{text-align:center}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.spacer{flex:1 1 auto}
+.hr{height:1px;background:var(--line);margin:1.1rem 0}
+
+/* ---------- layout ---------- */
+.page{min-height:100vh;display:flex;flex-direction:column}
+.page-body{width:100%;max-width:720px;margin:0 auto;padding:1.25rem 1rem 4rem}
+.page-body.wide{max-width:1120px}
+.page-body.narrow{max-width:460px}
+@media(min-width:768px){
+  .page-body{padding:2rem 1.5rem 5rem}
+}
+
+/* auth pages */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:1.5rem 1rem 3rem;
+  background:
+    radial-gradient(900px 420px at 12% -8%,#e5e9ff 0%,transparent 60%),
+    radial-gradient(700px 380px at 92% 4%,#dff5ee 0%,transparent 55%),
+    var(--bg);
+}
+.auth-card{
+  width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);
+  border-radius:20px;padding:1.5rem;box-shadow:var(--shadow);
+}
+@media(min-width:520px){.auth-card{padding:2rem}}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);
+  backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1120px;margin:0 auto;padding:.6rem 1rem;display:flex;align-items:center;gap:.75rem;
+}
+.brand{display:inline-flex;align-items:center;gap:.55rem;color:var(--ink);font-weight:700;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--brand),#7c6cf5);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 4px 10px -4px rgba(79,70,229,.8);
+  display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:800;
+}
+.nav{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-link{
+  padding:.42rem .7rem;border-radius:9px;color:var(--muted);font-size:.9rem;font-weight:600;white-space:nowrap;
+}
+.nav-link:hover{background:#f1f4fa;color:var(--ink);text-decoration:none}
+.nav-link.active{background:var(--brand-soft);color:var(--brand-dark)}
+.who{font-size:.82rem;color:var(--muted);display:none}
+@media(min-width:640px){.who{display:inline}}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);
+}
+.card-pad{padding:1.1rem}
+@media(min-width:768px){.card-pad{padding:1.5rem}}
+.card-head{
+  padding:1rem 1.1rem;border-bottom:1px solid var(--line);display:flex;gap:.75rem;
+  align-items:center;flex-wrap:wrap;
+}
+@media(min-width:768px){.card-head{padding:1.1rem 1.5rem}}
+.card-body{padding:1.1rem}
+@media(min-width:768px){.card-body{padding:1.5rem}}
+.page-head{display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.1rem}
+.page-head h1{font-size:clamp(1.35rem,1rem + 1.2vw,1.7rem)}
+.eyebrow{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--brand-dark);background:var(--brand-soft);padding:.2rem .5rem;border-radius:6px;margin-bottom:.55rem;
+}
+
+/* ---------- buttons ---------- */
+.btn{
+  --btn-bg:var(--surface);--btn-ink:var(--ink);--btn-line:var(--line-strong);
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  min-height:44px;padding:.55rem 1rem;border-radius:10px;border:1px solid var(--btn-line);
+  background:var(--btn-bg);color:var(--btn-ink);font:inherit;font-weight:650;font-size:.94rem;
+  cursor:pointer;transition:transform .08s ease,background .15s ease,border-color .15s ease,box-shadow .15s;
+  text-decoration:none;white-space:nowrap;
+}
+.btn:hover{text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.btn-primary{--btn-bg:var(--brand);--btn-ink:#fff;--btn-line:var(--brand);box-shadow:0 8px 18px -12px rgba(79,70,229,.9)}
+.btn-primary:hover{--btn-bg:var(--brand-dark)}
+.btn-ghost{--btn-bg:transparent;--btn-ink:var(--muted);--btn-line:transparent}
+.btn-ghost:hover{--btn-bg:#f1f4fa;--btn-ink:var(--ink)}
+.btn-outline{--btn-bg:#fff;--btn-ink:var(--brand-dark);--btn-line:#c9d1ff}
+.btn-outline:hover{--btn-bg:var(--brand-soft)}
+.btn-danger{--btn-ink:var(--bad);--btn-line:#f3c6c6}
+.btn-danger:hover{--btn-bg:var(--bad-soft)}
+.btn-sm{min-height:36px;padding:.35rem .7rem;font-size:.85rem;border-radius:9px}
+.btn-block{width:100%}
+.btn-link{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:1rem}
+.label{display:block;font-weight:650;font-size:.9rem;margin-bottom:.35rem}
+.label .req{color:var(--bad);margin-left:.15rem}
+.label .opt{color:var(--faint);font-weight:500;font-size:.78rem;margin-left:.3rem}
+.input,.select,.textarea{
+  width:100%;min-height:46px;padding:.6rem .75rem;font:inherit;font-size:.95rem;color:var(--ink);
+  background:#fff;border:1px solid var(--line-strong);border-radius:10px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.textarea{min-height:96px;resize:vertical}
+.input:focus,.select:focus,.textarea:focus{
+  outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.14);
+}
+.input::placeholder,.textarea::placeholder{color:#a9b3c5}
+.hint{font-size:.8rem;color:var(--muted);margin-top:.3rem}
+.err-msg{display:none;font-size:.82rem;color:var(--bad);margin-top:.32rem;font-weight:550}
+.field.invalid .input,.field.invalid .textarea,.field.invalid .select{border-color:#e7a6a6;background:#fffafa}
+.field.invalid .err-msg{display:block}
+.grid-2{display:grid;gap:1rem}
+@media(min-width:640px){.grid-2{grid-template-columns:1fr 1fr}}
+.checkline{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:#334155}
+.checkline input{margin-top:.25rem;width:18px;height:18px;accent-color:var(--brand);flex:0 0 auto}
+
+/* dropzone */
+.dropzone{
+  border:1.5px dashed var(--line-strong);border-radius:12px;background:#fbfcff;
+  padding:1.4rem 1rem;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-soft)}
+.dropzone strong{display:block;font-size:.94rem;margin-bottom:.15rem}
+.dz-icon{font-size:1.5rem;line-height:1;margin-bottom:.4rem}
+.preview{display:none;margin-top:.85rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.preview.show{display:block}
+.preview img{display:block;width:100%;max-height:280px;object-fit:cover;background:#f1f5f9}
+.preview-meta{display:flex;gap:.6rem;align-items:center;padding:.6rem .75rem;font-size:.83rem;color:var(--muted)}
+.preview-meta .spacer{flex:1}
+
+/* ---------- badge ---------- */
+.badge{
+  display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .5rem;border-radius:999px;
+  font-size:.74rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;border:1px solid transparent;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.badge-active{background:var(--ok-soft);color:var(--ok);border-color:#bfeeda}
+.badge-used{background:var(--brand-soft);color:var(--brand-dark);border-color:#d5dbff}
+.badge-off{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.badge-exp{background:var(--warn-soft);color:var(--warn);border-color:#f2e2b6}
+
+/* ---------- notices ---------- */
+.notice{
+  display:flex;gap:.65rem;padding:.8rem .9rem;border-radius:11px;font-size:.88rem;
+  border:1px solid;margin-bottom:1rem;line-height:1.5;
+}
+.notice b{font-weight:700}
+.notice-info{background:#f2f5ff;border-color:#d9e0ff;color:#33406b}
+.notice-warn{background:var(--warn-soft);border-color:#f2e2b6;color:#7c5510}
+.notice-ok{background:var(--ok-soft);border-color:#bfeeda;color:#0a6047}
+.notice-bad{background:var(--bad-soft);border-color:#f3c6c6;color:#8f1d1d}
+.notice .ico{font-weight:800;line-height:1.4}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
+.table th{
+  text-align:left;font-size:.73rem;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);
+  font-weight:700;padding:.7rem .9rem;background:#fafbfe;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.table td{padding:.65rem .9rem;border-bottom:1px solid #eef1f7;vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr:hover{background:#fafbff}
+.thumb{
+  width:52px;height:40px;border-radius:8px;background-size:cover;background-position:center;
+  border:1px solid var(--line);padding:0;cursor:zoom-in;display:block;
+}
+.thumb:hover{box-shadow:0 0 0 2px var(--brand-soft),0 0 0 3px var(--brand)}
+.cell-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.83rem;font-weight:600}
+.nowrap{white-space:nowrap}
+
+/* stats */
+.stats{display:grid;gap:.75rem;grid-template-columns:repeat(2,1fr);margin-bottom:1rem}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem}
+.stat .k{font-size:.74rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.35rem;font-weight:750;letter-spacing:-.02em;margin-top:.15rem}
+
+/* filter bar */
+.filters{display:grid;gap:.7rem;padding:1rem 1.1rem;border-bottom:1px solid var(--line);background:#fcfdff}
+@media(min-width:860px){.filters{grid-template-columns:1.6fr .9fr .9fr auto;align-items:end}}
+.filters .field{margin:0}
+.filters .label{font-size:.78rem}
+
+/* pager */
+.pager{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.9rem 1.1rem;border-top:1px solid var(--line)}
+
+/* ---------- detail ---------- */
+.dl{display:grid;gap:.85rem}
+@media(min-width:640px){.dl{grid-template-columns:1fr 1fr}}
+.dl .full{grid-column:1/-1}
+.dl dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;margin-bottom:.2rem}
+.dl dd{margin:0;font-size:.95rem;word-break:break-word;white-space:pre-wrap}
+.image-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f8fafc}
+.image-box img{display:block;width:100%;max-height:420px;object-fit:contain;background:#f1f5f9;cursor:zoom-in}
+
+/* ---------- auth extra ---------- */
+.auth-head{text-align:center;margin-bottom:1.5rem}
+.auth-head .brand{justify-content:center;margin-bottom:.9rem}
+.auth-head p{font-size:.9rem;color:var(--muted);margin-top:.35rem}
+.auth-foot{margin-top:1.2rem;text-align:center;font-size:.86rem;color:var(--muted)}
+.demo-hint{
+  margin-top:1rem;font-size:.8rem;background:#f8fafc;border:1px dashed var(--line-strong);
+  border-radius:10px;padding:.7rem .8rem;color:#475569
+}
+.demo-hint b{color:var(--ink)}
+
+/* ---------- success ---------- */
+.success-icon{
+  width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 1rem;
+  background:var(--ok-soft);color:var(--ok);border:1px solid #bfeeda;font-size:1.7rem;font-weight:800;
+}
+
+/* ---------- credentials ---------- */
+.cred-table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:420px}
+.cred-table th{text-align:left;padding:.45rem .5rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);border-bottom:1px solid var(--line)}
+.cred-table td{padding:.45rem .5rem;border-bottom:1px dashed var(--line)}
+
+/* ---------- modal / lightbox / toast ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:flex;
+  align-items:center;justify-content:center;padding:1rem;animation:fade .16s ease;
+}
+.overlay.center-top{align-items:flex-start;padding-top:2.5rem;overflow:auto}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:16px;width:100%;max-width:440px;box-shadow:0 30px 70px -30px rgba(2,6,23,.6);
+  animation:pop .16s ease;
+}
+@keyframes pop{from{transform:translateY(6px) scale(.985);opacity:.6}to{transform:none;opacity:1}}
+.modal-head{padding:1.1rem 1.2rem .4rem}
+.modal-body{padding:.4rem 1.2rem 1.1rem;font-size:.92rem;color:#475569}
+.modal-foot{padding:.85rem 1.2rem 1.1rem;display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.lightbox{
+  position:fixed;inset:0;z-index:70;background:rgba(8,12,24,.9);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:.75rem;padding:1rem;
+}
+.lightbox img{max-width:min(100%,1100px);max-height:80vh;border-radius:10px;background:#fff}
+.lightbox-bar{display:flex;gap:.6rem;align-items:center;color:#e2e8f0;font-size:.85rem;flex-wrap:wrap;justify-content:center}
+#toast-root{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:.5rem;align-items:center;pointer-events:none;width:max-content;max-width:calc(100% - 2rem)}
+.toast{
+  background:#0f172a;color:#f8fafc;padding:.6rem .95rem;border-radius:999px;font-size:.86rem;
+  box-shadow:0 12px 30px -12px rgba(2,6,23,.7);animation:up .18s ease;
+}
+.toast.ok{background:#065f46}
+.toast.err{background:#991b1b}
+@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- demo fab ---------- */
+.fab{
+  position:fixed;right:1rem;bottom:1rem;z-index:40;height:46px;padding:0 .95rem;border-radius:999px;
+  border:1px solid #c9d1ff;background:#fff;color:var(--brand-dark);font-weight:700;font-size:.86rem;
+  box-shadow:0 10px 26px -12px rgba(15,23,42,.45);cursor:pointer;
+}
+.fab:hover{background:var(--brand-soft)}
+.demo-panel{
+  position:fixed;right:1rem;bottom:4.2rem;z-index:41;width:min(340px,calc(100vw - 2rem));
+  background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:1rem;font-size:.84rem;max-height:70vh;overflow:auto;display:none;
+}
+.demo-panel.show{display:block}
+.demo-panel h3{font-size:.95rem;margin-bottom:.5rem}
+.demo-panel .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:700;margin-top:.7rem;margin-bottom:.2rem}
+.demo-panel code{background:#f1f5f9;padding:.1rem .3rem;border-radius:5px;font-size:.8rem}
+
+/* misc */
+.kv-inline{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{
+  border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:.25rem .65rem;
+  font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer
+}
+.chip:hover{border-color:var(--brand);color:var(--brand-dark)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<button class="fab" id="fab">Panduan demo</button>
+<div class="demo-panel" id="demoPanel">
+  <h3>Prototipe — data disimpan di browser</h3>
+  <p class="muted small">Semua alur PRD disimulasikan di satu file HTML. Data demo tersimpan di <code>localStorage</code>.</p>
+  <div class="k">Akun member (aktif)</div>
+  <div><code>A7K2M9Q4</code> / <code>Rahasia12345</code></div>
+  <div class="k">Akun admin</div>
+  <div><code>admin</code> / <code>admin123</code></div>
+  <div class="k">Akun untuk uji penolakan</div>
+  <div><code>B3X8P2T6</code> terpakai · <code>Z2H6C8V4</code> nonaktif · <code>E5J7Y3U9</code> kedaluwarsa</div>
+  <div class="k">Halaman</div>
+  <div class="small" style="line-height:1.7">
+    <a href="#/login">Login member</a> · <a href="#/admin/login">Login admin</a><br>
+    <a href="#/admin">Dashboard data</a> · <a href="#/admin/members">Kelola akun</a> · <a href="#/admin/members/create">Buat akun massal</a>
+  </div>
+  <div class="hr"></div>
+  <button class="btn btn-danger btn-sm btn-block" id="resetDemo">Reset data demo</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     Konstanta & util
+     ========================================================= */
+  const DB_KEY = 'sekaliisi.db.v1';
+  const SES_KEY = 'sekaliisi.session.v1';
+  const BATCH_KEY = 'sekaliisi.batch.v1';
+  const THANKS_KEY = 'sekaliisi.thanks.v1';
+  const RL_KEY = 'sekaliisi.ratelimit.v1';
+  const PER_PAGE = 15;
+  const MAX_FILE = 5 * 1024 * 1024;
+
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const PASS_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const uid = (p) => (p || 'id') + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+  const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const fmtDate = (iso) => iso
+    ? new Date(iso).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '—';
+  const fmtDay = (iso) => iso
+    ? new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+    : '—';
+  const fmtBytes = (n) => n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+  function randomFrom(alphabet, len) {
+    let s = '';
+    const buf = new Uint32Array(len);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    for (let i = 0; i < len; i++) {
+      const r = buf[i] != null ? buf[i] : Math.floor(Math.random() * 1e9);
+      s += alphabet[r % alphabet.length];
+    }
+    return s;
+  }
+  const makeCode = () => randomFrom(CODE_ALPHABET, 8);
+  const makePassword = () => randomFrom(PASS_ALPHABET, 12);
+
+  function toast(msg, kind) {
+    const root = document.getElementById('toast-root');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || '');
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => { el.style.transition = 'opacity .2s'; el.style.opacity = '0'; }, 2200);
+    setTimeout(() => el.remove(), 2500);
+  }
+
+  async function copyText(text, okMsg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      toast(okMsg || 'Disalin ke papan klip', 'ok');
+    } catch (e) {
+      toast('Browser menolak akses papan klip', 'err');
+    }
+  }
+
+  function download(filename, content, mime) {
+    const blob = new Blob(['\ufeff', content], { type: mime || 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  /* =========================================================
+     Data demo
+     ========================================================= */
+  function demoImage(label, hue) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="hsl(' + hue + ',72%,90%)"/>' +
+      '<stop offset="1" stop-color="hsl(' + (hue + 34) + ',70%,70%)"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="960" height="640" fill="url(#g)"/>' +
+      '<circle cx="740" cy="150" r="96" fill="rgba(255,255,255,.45)"/>' +
+      '<rect x="72" y="360" width="540" height="26" rx="13" fill="rgba(255,255,255,.8)"/>' +
+      '<rect x="72" y="410" width="360" height="26" rx="13" fill="rgba(255,255,255,.55)"/>' +
+      '<text x="72" y="200" font-family="Segoe UI,Arial" font-size="52" font-weight="700" fill="rgba(30,41,59,.55)">' + label + '</text>' +
+      '<text x="72" y="248" font-family="Segoe UI,Arial" font-size="26" fill="rgba(30,41,59,.42)">contoh unggahan gambar (demo)</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function buildSeed() {
+    const now = Date.now();
+    const DAY = 86400000;
+    const people = [
+      'Rizky Pratama', 'Dewi Lestari', 'Agus Setiawan', 'Nur Aisyah',
+      'Fajar Nugroho', 'Putri Maharani', 'Hendra Wijaya', 'Rina Kartika',
+      'Yoga Pratama', 'Sari Wulandari', 'Bayu Saputra', 'Intan Permata',
+      'Rudi Hartono', 'Maya Anggraini', 'Doni Firmansyah', 'Lia Kurniasih'
+    ];
+    const addresses = [
+      'Jl. Melati No. 12, Bandung', 'Jl. Kenanga 8, Surabaya', 'Perum Griya Asri Blok C2, Bekasi',
+      'Jl. Diponegoro 45, Semarang', 'Jl. Ahmad Yani 101, Yogyakarta', 'Jl. Flamboyan 3, Malang'
+    ];
+
+    const db = { members: [], submissions: [] };
+
+    people.forEach((name, i) => {
+      const slug = name.toLowerCase().replace(/\s+/g, '.');
+      const member = {
+        id: uid('m'),
+        code: makeCode(),
+        password: makePassword(),
+        label: name,
+        status: 'used',
+        expires_at: null,
+        used_at: new Date(now - i * 1.3 * DAY).toISOString(),
+        created_at: new Date(now - (i * 1.3 + 4) * DAY).toISOString(),
+        created_by: 'admin'
+      };
+      // dua akun pertama memakai kode demo yang dipakai di panduan
+      db.members.push(member);
+      db.submissions.push({
+        id: uid('s'),
+        member_id: member.id,
+        member_code: member.code,
+        member_label: member.label,
+        full_name: name,
+        phone: '08' + String(1100000000 + i * 7654321).slice(0, 10),
+        email: i % 3 === 2 ? '' : slug + '@contoh.id',
+        address: i % 4 === 3 ? '' : addresses[i % addresses.length],
+        notes: i % 5 === 0 ? 'Berkas sudah diverifikasi secara manual oleh petugas.' : '',
+        ip_address: '103.' + (10 + i) + '.' + (20 + i) + '.' + (5 + i),
+        user_agent: 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36',
+        submitted_at: member.used_at,
+        deleted_at: null,
+        image: {
+          dataUrl: demoImage('Berkas ' + String(i + 1).padStart(2, '0'), (i * 41 + 200) % 360),
+          original_name: 'berkas-' + (i + 1) + '.jpg',
+          mime: 'image/jpeg',
+          size: 780000 + i * 12000
+        }
+      });
+    });
+
+    // dua akun demo utama
+    db.members[0].code = 'B3X8P2T6';
+    db.members[0].password = 'Terpakai2026';
+    db.members[0].label = 'Rizky Pratama';
+    db.submissions[0].member_code = 'B3X8P2T6';
+    db.members[1].code = 'Q9W5R3N7';
+
+    db.members.push({
+      id: uid('m'), code: 'A7K2M9Q4', password: 'Rahasia12345',
+      label: 'Budi Santoso — Undangan RT 04', status: 'active',
+      expires_at: new Date(now + 7 * DAY).toISOString(), used_at: null,
+      created_at: new Date(now - 2 * DAY).toISOString(), created_by: 'admin'
+    });
+    db.members.push({
+      id: uid('m'), code: 'K4M8T2X9', password: 'Undangan2026',
+      label: 'Siti Aminah', status: 'active',
+      expires_at: null, used_at: null,
+      created_at: new Date(now - DAY).toISOString(), created_by: 'admin'
+    });
+    db.members.push({
+      id: uid('m'), code: 'Z2H6C8V4', password: 'Nonaktif2026',
+      label: 'Akun uji (dinonaktifkan)', status: 'disabled',
+      expires_at: null, used_at: null,
+      created_at: new Date(now - 3 * DAY).toISOString(), created_by: 'admin'
+    });
+    db.members.push({
+      id: uid('m'), code: 'E5J7Y3U9', password: 'Kedaluwarsa2026',
+      label: 'Akun kedaluwarsa', status: 'active',
+      expires_at: new Date(now - DAY).toISOString(), used_at: null,
+      created_at: new Date(now - 10 * DAY).toISOString(), created_by: 'admin'
+    });
+
+    return db;
+  }
+
+  /* =========================================================
+     Store & session
+     ========================================================= */
+  let db = null;
+  let session = {};
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.members) && Array.isArray(parsed.submissions)) return parsed;
+      }
+    } catch (e) { /* rusak -> seed ulang */ }
+    const seed = buildSeed();
+    try { localStorage.setItem(DB_KEY, JSON.stringify(seed)); } catch (e) {}
+    return seed;
+  }
+
+  function saveDB() {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      return true;
+    } catch (e) {
+      toast('Penyimpanan browser penuh. Hapus data lama atau pakai gambar lebih kecil.', 'err');
+      return false;
+    }
+  }
+
+  function loadSession() {
+    try {
+      const raw = sessionStorage.getItem(SES_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveSession() {
+    try { sessionStorage.setItem(SES_KEY, JSON.stringify(session)); } catch (e) {}
+  }
+
+  function currentMember() {
+    if (!session.memberId) return null;
+    return db.members.find((m) => m.id === session.memberId) || null;
+  }
+
+  function memberStatus(m) {
+    if (m.status === 'used') return { key: 'used', label: 'Terpakai', cls: 'badge-used' };
+    if (m.status === 'disabled') return { key: 'disabled', label: 'Nonaktif', cls: 'badge-off' };
+    if (m.expires_at && new Date(m.expires_at).getTime() < Date.now()) return { key: 'expired', label: 'Kedaluwarsa', cls: 'badge-exp' };
+    return { key: 'active', label: 'Belum dipakai', cls: 'badge-active' };
+  }
+
+  /* =========================================================
+     Rate limit (simulasi 5 gagal / menit per IP + user id)
+     ========================================================= */
+  function rlRead() {
+    try { return JSON.parse(sessionStorage.getItem(RL_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function rlRecent(key) {
+    const all = rlRead();
+    const now = Date.now();
+    return (all[key] || []).filter((t) => now - t < 60000);
+  }
+  function rlHit(key) {
+    const all = rlRead();
+    const now = Date.now();
+    all[key] = (rlRecent(key)).concat(now);
+    try { sessionStorage.setItem(RL_KEY, JSON.stringify(all)); } catch (e) {}
+    return all[key].length;
+  }
+
+  /* =========================================================
+     Modal & lightbox
+     ========================================================= */
+  function openModal(opts) {
+    const root = document.getElementById('modal-root');
+    root.innerHTML =
+      '<div class="overlay" data-close-modal>' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+          '<div class="modal-head"><h2 id="modalTitle">' + esc(opts.title) + '</h2></div>' +
+          '<div class="modal-body">' + opts.body + '</div>' +
+          '<div class="modal-foot">' +
+            '<button class="btn btn-ghost" data-close-modal>' + esc(opts.cancelText || 'Batal') + '</button>' +
+            '<button class="btn ' + (opts.danger ? 'btn-primary' : 'btn-primary') + '" data-modal-confirm>' + esc(opts.confirmText || 'Ya, lanjutkan') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    const overlay = root.querySelector('.overlay');
+    overlay.addEventListener('click', (e) => {
+      if (e.target.hasAttribute('data-close-modal')) closeModal();
+    });
+    const ok = root.querySelector('[data-modal-confirm]');
+    if (opts.danger) ok.style.background = '#b91c1c', ok.style.borderColor = '#b91c1c';
+    ok.addEventListener('click', () => {
+      closeModal();
+      if (typeof opts.onConfirm === 'function') opts.onConfirm();
+    });
+    setTimeout(() => ok.focus(), 40);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-root').innerHTML = '';
+  }
+
+  function openLightbox(src, title, filename) {
+    const box = document.createElement('div');
+    box.className = 'lightbox';
+    box.innerHTML =
+      '<img src="' + src + '" alt="' + esc(title) + '">' +
+      '<div class="lightbox-bar"><span>' + esc(title) + '</span>' +
+      '<a class="btn btn-sm btn-outline" download="' + esc(filename) + '" href="' + src + '">Unduh gambar</a>' +
+      '<button class="btn btn-sm btn-ghost" style="color:#e2e8f0">Tutup</button></div>';
+    box.addEventListener('click', (e) => {
+      if (e.target === box || e.target.tagName === 'BUTTON') box.remove();
+    });
+    document.body.appendChild(box);
+  }
+
+  /* =========================================================
+     Router
+     ========================================================= */
+  function parseHash() {
+    const raw = location.hash.replace(/^#/, '') || '/';
+    const qi = raw.indexOf('?');
+    const path = (qi >= 0 ? raw.slice(0, qi) : raw) || '/';
+    const params = new URLSearchParams(qi >= 0 ? raw.slice(qi + 1) : '');
+    return { path: path, params: params };
+  }
+
+  const go = (hash) => {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  };
+
+  function guardMemberForm() {
+    const m = currentMember();
+    if (!m) { go('#/login'); return null; }
+    if (session.lastActive && Date.now() - session.lastActive > 30 * 60000) {
+      session = {};
+      saveSession();
+      go('#/login');
+      setTimeout(() => toast('Sesi berakhir karena tidak aktif 30 menit', 'err'), 60);
+      return null;
+    }
+    if (memberStatus(m).key !== 'active') {
+      session = {};
+      saveSession();
+      go('#/login');
+      return null;
+    }
+    return m;
+  }
+
+  function render() {
+    const { path, params } = parseHash();
+    let html = '';
+
+    if (path === '/') html = viewMemberLogin();
+    else if (path === '/login') html = viewMemberLogin();
+    else if (path === '/form') html = guardMemberForm() ? viewForm() : '';
+    else if (path === '/terima-kasih') html = viewThanks();
+    else if (path === '/admin/login') html = viewAdminLogin();
+    else if (path === '/403') html = viewForbidden();
+    else if (path === '/admin' || path.indexOf('/admin/') === 0) {
+      if (path === '/admin') {
+        html = session.admin ? viewAdminDashboard(params) : viewAdminLogin();
+      } else if (path === '/admin/members') {
+        html = session.admin ? viewMembers(params) : viewAdminLogin();
+      } else if (path === '/admin/members/create') {
+        html = session.admin ? viewCreateMembers() : viewAdminLogin();
+      } else if (/^\/admin\/submissions\/[^/]+$/.test(path)) {
+        html = session.admin ? viewSubmission(path.split('/')[3]) : viewAdminLogin();
+      } else {
+        html = session.admin ? viewNotFound() : viewAdminLogin();
+      }
+      // Member yang mencoba membuka area admin -> 403 (MBR-09)
+      if (currentMember() && !session.admin) html = viewForbidden();
+    } else {
+      html = viewNotFound();
+    }
+
+    document.getElementById('root').innerHTML = html;
+    window.scrollTo({ top: 0 });
+  }
+
+  /* =========================================================
+     Shell
+     ========================================================= */
+  function adminNav(active) {
+    return '<header class="topbar"><div class="topbar-inner">' +
+      '<a class="brand" href="#/admin"><span class="brand-mark">SI</span> Sekali Isi</a>' +
+      '<nav class="nav">' +
+        '<a class="nav-link' + (active === 'data' ? ' active' : '') + '" href="#/admin">Data Masuk</a>' +
+        '<a class="nav-link' + (active === 'members' ? ' active' : '') + '" href="#/admin/members">Akun Member</a>' +
+      '</nav>' +
+      '<span class="spacer"></span>' +
+      '<span class="who">admin@sekaliisi</span>' +
+      '<button class="btn btn-ghost btn-sm" data-action="admin-logout">Keluar</button>' +
+    '</div></header>';
+  }
+
+  function memberShell(inner) {
+    return '<div class="page">' +
+      '<header class="topbar"><div class="topbar-inner" style="max-width:720px">' +
+        '<span class="brand"><span class="brand-mark">SI</span> Sekali Isi</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="who" style="display:inline">Member</span>' +
+      '</div></header>' +
+      '<main class="page-body">' + inner + '</main>' +
+    '</div>';
+  }
+
+  function brandHead() {
+    return '<div class="auth-head">' +
+      '<span class="brand"><span class="brand-mark">SI</span> Sekali Isi</span>' +
+      '<h1>Formulir Undangan</h1>' +
+      '<p>Isi data sekali, kirim, selesai.</p>' +
+    '</div>';
+  }
+
+  /* =========================================================
+     View: member login
+     ========================================================= */
+  function viewMemberLogin() {
+    return '<div class="auth-wrap"><div style="width:100%;max-width:420px">' +
+      brandHead() +
+      '<div class="auth-card">' +
+        '<form id="memberLogin" novalidate>' +
+          '<div id="loginAlert"></div>' +
+          '<div class="field" data-field="code">' +
+            '<label class="label" for="userId">User ID<span class="req">*</span></label>' +
+            '<input class="input mono" id="userId" name="code" autocomplete="username" inputmode="text" ' +
+              'placeholder="Contoh: A7K2M9Q4" maxlength="12" style="text-transform:uppercase" required>' +
+            '<div class="err-msg" data-error-for="code"></div>' +
+          '</div>' +
+          '<div class="field" data-field="password">' +
+            '<label class="label" for="memberPass">Password<span class="req">*</span></label>' +
+            '<input class="input" id="memberPass" name="password" type="password" autocomplete="current-password" placeholder="Password dari admin" required>' +
+            '<div class="err-msg" data-error-for="password"></div>' +
+          '</div>' +
+          '<button class="btn btn-primary btn-block" type="submit">Masuk &amp; isi formulir</button>' +
+        '</form>' +
+        '<div class="demo-hint">Demo: <b>A7K2M9Q4</b> / <b>Rahasia12345</b><br>' +
+          'Uji penolakan: <b>B3X8P2T6</b> / <b>Terpakai2026</b> (akun sudah digunakan).</div>' +
+      '</div>' +
+      '<div class="auth-foot">Admin? <a href="#/admin/login">Masuk di sini</a></div>' +
+    '</div></div>';
+  }
+
+  function handleMemberLogin(form) {
+    const codeEl = form.querySelector('#userId');
+    const passEl = form.querySelector('#memberPass');
+    const code = codeEl.value.trim().toUpperCase();
+    const pass = passEl.value;
+    setErr('code', '');
+    setErr('password', '');
+    document.getElementById('loginAlert').innerHTML = '';
+
+    if (!code) return setErr('code', 'User ID wajib diisi.');
+    if (!pass) return setErr('password', 'Password wajib diisi.');
+
+    const key = code + '|192.168.1.24';
+    if (rlRecent(key).length >= 5) {
+      document.getElementById('loginAlert').innerHTML =
+        '<div class="notice notice-bad"><span class="ico">!</span><div><b>Terlalu banyak percobaan.</b> Coba lagi dalam 1 menit.</div></div>';
+      return;
+    }
+
+    const member = db.members.find((m) => m.code.toUpperCase() === code);
+
+    if (!member || member.password !== pass) {
+      rlHit(key);
+      const left = Math.max(0, 5 - rlRecent(key).length);
+      setErr('password', 'User ID atau password salah.');
+      if (left <= 2 && left > 0) {
+        document.getElementById('loginAlert').innerHTML =
+          '<div class="notice notice-warn"><span class="ico">!</span><div>Sisa ' + left + ' percobaan sebelum diblokir sementara.</div></div>';
+      }
+      return;
+    }
+
+    const st = memberStatus(member);
+    if (st.key === 'used') {
+      document.getElementById('loginAlert').innerHTML =
+        '<div class="notice notice-bad"><span class="ico">!</span><div><b>Akun sudah digunakan.</b> Satu akun hanya bisa mengirim data satu kali. Hubungi admin bila perlu mengisi ulang.</div></div>';
+      return;
+    }
+    if (st.key === 'disabled') {
+      document.getElementById('loginAlert').innerHTML =
+        '<div class="notice notice-bad"><span class="ico">!</span><div><b>Akun dinonaktifkan.</b> Silakan hubungi admin untuk informasi lebih lanjut.</div></div>';
+      return;
+    }
+    if (st.key === 'expired') {
+      document.getElementById('loginAlert').innerHTML =
+        '<div class="notice notice-bad"><span class="ico">!</span><div><b>Akun sudah kedaluwarsa</b> pada ' + fmtDay(member.expires_at) + '. Minta akun baru ke admin.</div></div>';
+      return;
+    }
+
+    session = { memberId: member.id, lastActive: Date.now() };
+    saveSession();
+    toast('Berhasil masuk. Selamat mengisi.', 'ok');
+    go('#/form');
+  }
+
+  /* =========================================================
+     View: member form
+     ========================================================= */
+  let upload = null;          // { dataUrl, original_name, mime, size }
+  let submitting = false;
+
+  function viewForm() {
+    const m = currentMember();
+    if (!m) return '';
+    upload = null;
+    submitting = false;
+
+    return memberShell(
+      '<div class="page-head">' +
+        '<div>' +
+          '<span class="eyebrow">Formulir pengisian</span>' +
+          '<h1>Data Pendaftaran</h1>' +
+          '<p class="muted small">Masuk sebagai <b class="mono">' + esc(m.code) + '</b>' +
+            (m.label ? ' · ' + esc(m.label) : '') + '</p>' +
+        '</div>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-ghost btn-sm" data-action="member-logout">Keluar</button>' +
+      '</div>' +
+
+      '<div class="notice notice-warn"><span class="ico">!</span><div>' +
+        '<b>Perhatian:</b> data yang dikirim <b>tidak dapat diubah</b>. Setelah tombol Kirim berhasil, akun ini otomatis hangus dan Anda akan keluar.' +
+      '</div></div>' +
+
+      '<form id="formMember" class="card" novalidate>' +
+        '<div class="card-body">' +
+          '<div class="field" data-field="full_name">' +
+            '<label class="label" for="fullName">Nama lengkap<span class="req">*</span></label>' +
+            '<input class="input" id="fullName" name="full_name" maxlength="100" autocomplete="name" placeholder="Nama sesuai identitas" required>' +
+            '<div class="err-msg" data-error-for="full_name"></div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="field" data-field="phone">' +
+              '<label class="label" for="phone">Nomor HP<span class="req">*</span></label>' +
+              '<input class="input" id="phone" name="phone" inputmode="numeric" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx" required>' +
+              '<div class="hint">Angka, 9–15 digit.</div>' +
+              '<div class="err-msg" data-error-for="phone"></div>' +
+            '</div>' +
+            '<div class="field" data-field="email">' +
+              '<label class="label" for="email">Email<span class="opt">opsional</span></label>' +
+              '<input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com">' +
+              '<div class="err-msg" data-error-for="email"></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="field" data-field="address">' +
+            '<label class="label" for="address">Alamat<span class="opt">opsional</span></label>' +
+            '<textarea class="textarea" id="address" name="address" maxlength="500" rows="2" placeholder="Alamat domisili"></textarea>' +
+            '<div class="err-msg" data-error-for="address"></div>' +
+          '</div>' +
+
+          '<div class="field" data-field="notes">' +
+            '<label class="label" for="notes">Keterangan<span class="opt">opsional</span></label>' +
+            '<textarea class="textarea" id="notes" name="notes" maxlength="1000" rows="3" placeholder="Catatan tambahan untuk admin"></textarea>' +
+            '<div class="err-msg" data-error-for="notes"></div>' +
+          '</div>' +
+
+          '<div class="hr"></div>' +
+
+          '<div class="field" data-field="image">' +
+            '<label class="label">Gambar pendukung<span class="req">*</span></label>' +
+            '<div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Pilih gambar">' +
+              '<div class="dz-icon">🖼️</div>' +
+              '<strong>Ketuk untuk memilih gambar</strong>' +
+              '<span class="tiny muted">JPG / JPEG / PNG · maksimal 5 MB</span>' +
+            '</div>' +
+            '<input type="file" id="imageInput" accept="image/jpeg,image/png" hidden>' +
+            '<div class="preview" id="preview">' +
+              '<img id="previewImg" alt="Pratinjau gambar">' +
+              '<div class="preview-meta">' +
+                '<span id="previewName" class="mono"></span>' +
+                '<span class="spacer"></span>' +
+                '<span id="previewSize"></span>' +
+                '<button type="button" class="btn-link" data-action="remove-upload">Hapus</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="err-msg" data-error-for="image"></div>' +
+          '</div>' +
+
+          '<div class="field" data-field="consent">' +
+            '<label class="checkline">' +
+              '<input type="checkbox" id="consent" name="consent">' +
+              '<span>Saya menyetujui data dan gambar yang saya kirim disimpan serta hanya digunakan untuk keperluan verifikasi oleh admin.</span>' +
+            '</label>' +
+            '<div class="err-msg" data-error-for="consent"></div>' +
+          '</div>' +
+          '<button class="btn btn-primary btn-block" type="submit" id="submitBtn">Kirim data</button>' +
+          '<p class="center tiny muted" style="margin-top:.7rem">Tombol akan terkunci saat proses kirim untuk mencegah data ganda.</p>' +
+        '</div>' +
+      '</form>'
+    );
+  }
+
+  function setErr(name, msg) {
+    const el = document.querySelector('[data-error-for="' + name + '"]');
+    if (el) el.textContent = msg || '';
+    const wrap = document.querySelector('[data-field="' + name + '"]');
+    if (wrap) wrap.classList.toggle('invalid', !!msg);
+  }
+
+  function renderPreview() {
+    const box = document.getElementById('preview');
+    if (!box) return;
+    if (!upload) { box.classList.remove('show'); return; }
+    box.classList.add('show');
+    document.getElementById('previewImg').src = upload.dataUrl;
+    document.getElementById('previewName').textContent = upload.original_name;
+    document.getElementById('previewSize').textContent = fmtBytes(upload.size);
+  }
+
+  async function readImage(file) {
+    const okTypes = ['image/jpeg', 'image/png'];
+    if (!okTypes.includes(file.type)) {
+      setErr('image', 'Format harus JPG, JPEG, atau PNG.');
+      return;
+    }
+    if (file.size > MAX_FILE) {
+      setErr('image', 'Ukuran gambar ' + fmtBytes(file.size) + ', maksimal 5 MB.');
+      return;
+    }
+    setErr('image', '');
+
+    // validasi isi berkas (magic bytes), meniru cek MIME di server:
+    // file .exe yang di-rename jadi .jpg tetap ditolak
+    let head = new Uint8Array(0);
+    try {
+      head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    } catch (e) { /* lanjut, akan gagal saat decode */ }
+    const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+    const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+    if (!isJpeg && !isPng) {
+      setErr('image', 'Isi berkas bukan gambar JPG/PNG yang sah. Ekstensi yang diganti nama akan ditolak.');
+      const input = document.getElementById('imageInput');
+      if (input) input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // simulasi kompres/resize server: sisi lebar maks 1400 px
+        const maxW = 1400;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        upload = {
+          dataUrl: dataUrl,
+          original_name: file.name,
+          mime: 'image/jpeg',
+          size: Math.round((dataUrl.length - 22) * 0.75)
+        };
+        renderPreview();
+        toast('Gambar siap dikirim', 'ok');
+      };
+      img.onerror = () => setErr('image', 'Berkas tidak dapat dibaca sebagai gambar.');
+      img.src = reader.result;
+    };
+    reader.onerror = () => setErr('image', 'Gagal membaca berkas. Coba lagi.');
+    reader.readAsDataURL(file);
+  }
+
+  function collectForm() {
+    const v = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    };
+    return {
+      full_name: v('fullName'),
+      phone: v('phone'),
+      email: v('email'),
+      address: v('address'),
+      notes: v('notes'),
+      consent: document.getElementById('consent').checked
+    };
+  }
+
+  function validateForm(data) {
+    const errors = {};
+    if (!data.full_name) errors.full_name = 'Nama lengkap wajib diisi.';
+    else if (data.full_name.length > 100) errors.full_name = 'Maksimal 100 karakter.';
+
+    const digits = data.phone.replace(/\D/g, '');
+    if (!data.phone) errors.phone = 'Nomor HP wajib diisi.';
+    else if (!/^[0-9\s+\-()]+$/.test(data.phone)) errors.phone = 'Nomor HP hanya boleh berisi angka.';
+    else if (digits.length < 9 || digits.length > 15) errors.phone = 'Nomor HP harus 9–15 digit (saat ini ' + digits.length + ').';
+
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) errors.email = 'Format email tidak valid.';
+    if (data.address.length > 500) errors.address = 'Alamat maksimal 500 karakter.';
+    if (data.notes.length > 1000) errors.notes = 'Keterangan maksimal 1000 karakter.';
+    if (!upload) errors.image = 'Gambar pendukung wajib diunggah.';
+    if (!data.consent) errors.consent = 'Centang persetujuan sebelum mengirim.';
+    return errors;
+  }
+
+  function submitMemberForm(form) {
+    if (submitting) return;
+    const data = collectForm();
+    const errors = validateForm(data);
+    ['full_name', 'phone', 'email', 'address', 'notes', 'image', 'consent'].forEach((k) => setErr(k, errors[k] || ''));
+
+    if (Object.keys(errors).length) {
+      const first = form.querySelector('.field.invalid');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('Periksa kembali isian yang ditandai', 'err');
+      return;
+    }
+
+    openModal({
+      title: 'Kirim data sekarang?',
+      body: '<p>Data yang sudah dikirim <b>tidak dapat diubah</b>, dan akun ini akan <b>langsung hangus</b> setelah pengiriman berhasil.</p>' +
+            '<p class="small muted" style="margin-top:.6rem">Pastikan gambar dan isian sudah benar.</p>',
+      confirmText: 'Ya, kirim data',
+      cancelText: 'Periksa lagi',
+      onConfirm: () => doSubmit(data)
+    });
+  }
+
+  async function doSubmit(data) {
+    if (submitting) return;
+    submitting = true;
+    const btn = document.getElementById('submitBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Mengirim data…';
+    }
+
+    await delay(850);
+
+    // server-side re-check: akun masih aktif & belum punya submission
+    const member = currentMember();
+    if (!member) {
+      submitting = false;
+      session = {};
+      saveSession();
+      go('#/login');
+      return;
+    }
+    const already = db.submissions.find((s) => s.member_id === member.id && !s.deleted_at);
+    if (memberStatus(member).key !== 'active' || already) {
+      submitting = false;
+      openModal({
+        title: 'Pengiriman ditolak',
+        body: '<p>Akun ini sudah tidak valid untuk mengirim data (mungkin sudah terpakai atau dinonaktifkan).</p>',
+        confirmText: 'Kembali ke login',
+        cancelText: 'Tutup',
+        onConfirm: () => { session = {}; saveSession(); go('#/login'); }
+      });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const submission = {
+      id: uid('s'),
+      member_id: member.id,
+      member_code: member.code,
+      member_label: member.label,
+      full_name: data.full_name,
+      phone: data.phone,
+      email: data.email,
+      address: data.address,
+      notes: data.notes,
+      ip_address: '192.168.1.24',
+      user_agent: navigator.userAgent,
+      submitted_at: now,
+      deleted_at: null,
+      image: upload ? Object.assign({}, upload) : null
+    };
+
+    db.submissions.push(submission);
+    member.status = 'used';
+    member.used_at = now;
+
+    if (!saveDB()) {
+      // transaksi gagal -> akun tidak hangus
+      db.submissions = db.submissions.filter((s) => s.id !== submission.id);
+      member.status = 'active';
+      member.used_at = null;
+      submitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Kirim data'; }
+      openModal({
+        title: 'Penyimpanan gagal',
+        body: '<p>Data belum tersimpan, jadi akun Anda <b>tetap valid</b>. Coba lagi dengan gambar yang lebih kecil.</p>',
+        confirmText: 'Mengerti',
+        cancelText: 'Tutup'
+      });
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(THANKS_KEY, JSON.stringify({ name: submission.full_name, code: submission.member_code, at: now }));
+    } catch (e) {}
+    session = {};
+    saveSession();
+    upload = null;
+    submitting = false;
+    go('#/terima-kasih');
+  }
+
+  /* =========================================================
+     View: terima kasih
+     ========================================================= */
+  function viewThanks() {
+    let info = null;
+    try { info = JSON.parse(sessionStorage.getItem(THANKS_KEY) || 'null'); } catch (e) { info = null; }
+
+    return memberShell(
+      '<div class="card" style="max-width:520px;margin:1rem auto;text-align:center">' +
+        '<div class="card-body">' +
+          '<div class="success-icon">✓</div>' +
+          '<h1 style="font-size:1.5rem">Terima kasih' + (info && info.name ? ', ' + esc(info.name) : '') + '!</h1>' +
+          '<p class="muted" style="margin-top:.6rem">Data Anda sudah kami terima' +
+            (info && info.at ? ' pada <b>' + fmtDate(info.at) + '</b>' : '') + '.</p>' +
+          '<div class="notice notice-ok" style="text-align:left;margin-top:1.2rem"><span class="ico">✓</span><div>' +
+            'Akun <b class="mono">' + (info && info.code ? esc(info.code) : '—') + '</b> sudah <b>hangus</b> dan tidak dapat dipakai untuk login lagi. ' +
+            'Anda juga sudah otomatis keluar dari sesi.' +
+          '</div></div>' +
+          '<p class="small muted">Bila perlu mengirim data lagi, mintalah akun baru kepada admin.</p>' +
+          '<a class="btn btn-primary btn-block" href="#/login" style="margin-top:1.1rem">Selesai</a>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /* =========================================================
+     View: admin login
+     ========================================================= */
+  function viewAdminLogin() {
+    return '<div class="auth-wrap"><div style="width:100%;max-width:420px">' +
+      '<div class="auth-head">' +
+        '<span class="brand"><span class="brand-mark">SI</span> Sekali Isi</span>' +
+        '<h1>Login Admin</h1>' +
+        '<p>Kelola akun undangan dan data masuk.</p>' +
+      '</div>' +
+      '<div class="auth-card">' +
+        '<form id="adminLogin" novalidate>' +
+          '<div id="adminAlert"></div>' +
+          '<div class="field" data-field="aemail">' +
+            '<label class="label" for="adminEmail">Email admin<span class="req">*</span></label>' +
+            '<input class="input" id="adminEmail" name="email" autocomplete="username" placeholder="admin@sekaliisi.id" required>' +
+            '<div class="err-msg" data-error-for="aemail"></div>' +
+          '</div>' +
+          '<div class="field" data-field="apass">' +
+            '<label class="label" for="adminPass">Password<span class="req">*</span></label>' +
+            '<input class="input" id="adminPass" name="password" type="password" autocomplete="current-password" placeholder="Password admin" required>' +
+            '<div class="err-msg" data-error-for="apass"></div>' +
+          '</div>' +
+          '<button class="btn btn-primary btn-block" type="submit">Masuk ke dashboard</button>' +
+        '</form>' +
+        '<div class="demo-hint">Demo: <b>admin</b> / <b>admin123</b> (isi email dengan <b>admin</b>).</div>' +
+      '</div>' +
+      '<div class="auth-foot">Bukan admin? <a href="#/login">Login member</a></div>' +
+    '</div></div>';
+  }
+
+  function handleAdminLogin(form) {
+    const email = form.querySelector('#adminEmail').value.trim();
+    const pass = form.querySelector('#adminPass').value;
+    setErr('aemail', '');
+    setErr('apass', '');
+    document.getElementById('adminAlert').innerHTML = '';
+
+    const key = 'admin|' + (email || '-');
+    if (rlRecent(key).length >= 5) {
+      document.getElementById('adminAlert').innerHTML =
+        '<div class="notice notice-bad"><span class="ico">!</span><div><b>Diblokir sementara.</b> Terlalu banyak percobaan. Coba lagi dalam 1 menit.</div></div>';
+      return;
+    }
+    if (!email) return setErr('aemail', 'Email wajib diisi.');
+    if (!pass) return setErr('apass', 'Password wajib diisi.');
+
+    const validEmail = email === 'admin' || email === 'admin@sekaliisi.id';
+    if (!validEmail || pass !== 'admin123') {
+      rlHit(key);
+      setErr('apass', 'Email atau password admin salah.');
+      const left = Math.max(0, 5 - rlRecent(key).length);
+      if (left <= 2 && left > 0) {
+        document.getElementById('adminAlert').innerHTML =
+          '<div class="notice notice-warn"><span class="ico">!</span><div>Sisa ' + left + ' percobaan sebelum diblokir sementara.</div></div>';
+      }
+      return;
+    }
+
+    session = { admin: true, adminEmail: 'admin@sekaliisi.id', lastActive: Date.now() };
+    saveSession();
+    toast('Selamat datang, admin', 'ok');
+    go('#/admin');
+  }
+
+  /* =========================================================
+     View: admin dashboard
+     ========================================================= */
+  function filteredSubmissions(params) {
+    const q = (params.get('q') || '').toLowerCase().trim();
+    const from = params.get('from') || '';
+    const to = params.get('to') || '';
+    const fromTs = from ? new Date(from + 'T00:00:00').getTime() : null;
+    const toTs = to ? new Date(to + 'T23:59:59').getTime() : null;
+
+    return db.submissions
+      .filter((s) => !s.deleted_at)
+      .filter((s) => {
+        if (!q) return true;
+        return [s.full_name, s.member_code, s.phone, s.email, s.address, s.notes, s.member_label]
+          .join(' ').toLowerCase().includes(q);
+      })
+      .filter((s) => {
+        const t = new Date(s.submitted_at).getTime();
+        if (fromTs && t < fromTs) return false;
+        if (toTs && t > toTs) return false;
+        return true;
+      })
+      .sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at));
+  }
+
+  function statCards() {
+    const active = db.members.filter((m) => memberStatus(m).key === 'active').length;
+    const used = db.members.filter((m) => memberStatus(m).key === 'used').length;
+    const today = db.submissions.filter((s) => !s.deleted_at &&
+      new Date(s.submitted_at).toDateString() === new Date().toDateString()).length;
+    const total = db.submissions.filter((s) => !s.deleted_at).length;
+    return '<div class="stats">' +
+      '<div class="stat"><div class="k">Data masuk</div><div class="v">' + total + '</div></div>' +
+      '<div class="stat"><div class="k">Hari ini</div><div class="v">' + today + '</div></div>' +
+      '<div class="stat"><div class="k">Akun aktif</div><div class="v">' + active + '</div></div>' +
+      '<div class="stat"><div class="k">Akun terpakai</div><div class="v">' + used + '</div></div>' +
+    '</div>';
+  }
+
+  function pager(total, page, basePath, params) {
+    const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+    const mk = (p) => {
+      const p2 = new URLSearchParams(params.toString());
+      p2.set('page', String(p));
+      return basePath + '?' + p2.toString();
+    };
+    const from = total === 0 ? 0 : (page - 1) * PER_PAGE + 1;
+    const until = Math.min(total, page * PER_PAGE);
+    const prevDisabled = page <= 1;
+    const nextDisabled = page >= pages;
+    const prev = prevDisabled
+      ? '<span class="btn btn-sm btn-ghost" style="opacity:.45;pointer-events:none" aria-disabled="true">‹ Sebelumnya</span>'
+      : '<a class="btn btn-sm btn-outline" href="' + mk(page - 1) + '">‹ Sebelumnya</a>';
+    const next = nextDisabled
+      ? '<span class="btn btn-sm btn-ghost" style="opacity:.45;pointer-events:none" aria-disabled="true">Berikutnya ›</span>'
+      : '<a class="btn btn-sm btn-outline" href="' + mk(page + 1) + '">Berikutnya ›</a>';
+    return '<div class="pager">' +
+      '<span class="small muted">Menampilkan ' + from + '–' + until + ' dari ' + total + ' data</span>' +
+      '<span class="spacer"></span>' +
+      prev +
+      '<span class="small muted nowrap">Hal ' + page + ' / ' + pages + '</span>' +
+      next +
+    '</div>';
+  }
+
+  function viewAdminDashboard(params) {
+    const rows = filteredSubmissions(params);
+    const page = Math.max(1, Math.min(parseInt(params.get('page') || '1', 10) || 1, Math.max(1, Math.ceil(rows.length / PER_PAGE))));
+    const slice = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    const q = params.get('q') || '';
+    const from = params.get('from') || '';
+    const to = params.get('to') || '';
+
+    const body = slice.length ? slice.map((s) =>
+      '<tr>' +
+        '<td class="nowrap small">' + fmtDate(s.submitted_at) + '</td>' +
+        '<td><span class="cell-code">' + esc(s.member_code) + '</span><div class="tiny muted">' + esc(s.member_label || '') + '</div></td>' +
+        '<td><a href="#/admin/submissions/' + s.id + '" class="strong">' + esc(s.full_name) + '</a><div class="tiny muted">' + esc(s.phone) + '</div></td>' +
+        '<td class="small">' + (esc(s.email) || '<span class="muted">—</span>') + '</td>' +
+        '<td>' + (s.image
+          ? '<button class="thumb" data-action="lightbox" data-id="' + s.id + '" title="Lihat gambar" style="background-image:url(\'' + s.image.dataUrl + '\')"></button>'
+          : '<span class="muted small">—</span>') + '</td>' +
+        '<td class="nowrap"><a class="btn btn-sm btn-outline" href="#/admin/submissions/' + s.id + '">Detail</a></td>' +
+      '</tr>'
+    ).join('') :
+      '<tr><td colspan="6"><div class="center muted" style="padding:2rem 1rem">Belum ada data yang cocok dengan filter.</div></td></tr>';
+
+    return '<div class="page">' + adminNav('data') +
+      '<main class="page-body wide">' +
+        '<div class="page-head">' +
+          '<div><span class="eyebrow">Dashboard admin</span><h1>Data Masuk</h1>' +
+            '<p class="muted small">Semua kiriman member, terbaru di atas. Gambar disajikan lewat route terautentikasi.</p></div>' +
+          '<span class="spacer"></span>' +
+          '<button class="btn btn-outline" data-action="export-csv">Ekspor CSV</button>' +
+          '<a class="btn btn-primary" href="#/admin/members/create">+ Buat akun</a>' +
+        '</div>' +
+
+        statCards() +
+
+        '<div class="card">' +
+          '<form class="filters" id="filterForm">' +
+            '<div class="field"><label class="label" for="fq">Cari</label>' +
+              '<input class="input" id="fq" name="q" value="' + esc(q) + '" placeholder="Nama, User ID, HP, email…"></div>' +
+            '<div class="field"><label class="label" for="ffrom">Dari tanggal</label>' +
+              '<input class="input" id="ffrom" name="from" type="date" value="' + esc(from) + '"></div>' +
+            '<div class="field"><label class="label" for="fto">Sampai tanggal</label>' +
+              '<input class="input" id="fto" name="to" type="date" value="' + esc(to) + '"></div>' +
+            '<div class="row">' +
+              '<button class="btn btn-primary" type="submit">Terapkan</button>' +
+              '<a class="btn btn-ghost" href="#/admin">Reset</a>' +
+            '</div>' +
+          '</form>' +
+          '<div class="table-wrap">' +
+            '<table class="table"><thead><tr>' +
+              '<th>Tanggal kirim</th><th>User ID</th><th>Nama / HP</th><th>Email</th><th>Gambar</th><th></th>' +
+            '</tr></thead><tbody>' + body + '</tbody></table>' +
+          '</div>' +
+          pager(rows.length, page, '#/admin', params) +
+        '</div>' +
+      '</main>' +
+    '</div>';
+  }
+
+  /* =========================================================
+     View: submission detail
+     ========================================================= */
+  function viewSubmission(id) {
+    const s = db.submissions.find((x) => x.id === id && !x.deleted_at);
+    if (!s) {
+      return '<div class="page">' + adminNav('data') +
+        '<main class="page-body"><div class="card card-pad center">Data tidak ditemukan atau sudah dihapus. ' +
+        '<a href="#/admin">Kembali ke dashboard</a></div></main></div>';
+    }
+    return '<div class="page">' + adminNav('data') +
+      '<main class="page-body wide">' +
+        '<div class="page-head">' +
+          '<div><a class="small" href="#/admin">← Data masuk</a>' +
+            '<h1 style="margin-top:.4rem">' + esc(s.full_name) + '</h1>' +
+            '<p class="muted small">Dikirim ' + fmtDate(s.submitted_at) + ' · akun <b class="mono">' + esc(s.member_code) + '</b></p></div>' +
+          '<span class="spacer"></span>' +
+          '<button class="btn btn-danger btn-sm" data-action="delete-submission" data-id="' + s.id + '">Hapus data</button>' +
+        '</div>' +
+
+        '<div class="grid-2" style="align-items:start;gap:1rem">' +
+          '<div class="card"><div class="card-head"><h2>Isi formulir</h2></div>' +
+            '<div class="card-body">' +
+              '<dl class="dl">' +
+                '<div><dt>Nama lengkap</dt><dd>' + esc(s.full_name) + '</dd></div>' +
+                '<div><dt>Nomor HP</dt><dd>' + esc(s.phone) + '</dd></div>' +
+                '<div><dt>Email</dt><dd>' + (esc(s.email) || '<span class="muted">—</span>') + '</dd></div>' +
+                '<div><dt>User ID</dt><dd class="mono">' + esc(s.member_code) + '</dd></div>' +
+                '<div class="full"><dt>Alamat</dt><dd>' + (esc(s.address) || '<span class="muted">—</span>') + '</dd></div>' +
+                '<div class="full"><dt>Keterangan</dt><dd>' + (esc(s.notes) || '<span class="muted">—</span>') + '</dd></div>' +
+              '</dl>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card"><div class="card-head"><h2>Gambar</h2></div>' +
+            '<div class="card-body">' +
+              (s.image
+                ? '<div class="image-box"><img src="' + s.image.dataUrl + '" alt="Gambar dari ' + esc(s.full_name) + '" ' +
+                  'data-action="lightbox" data-id="' + s.id + '"></div>' +
+                  '<div class="row" style="margin-top:.7rem">' +
+                    '<span class="small muted">' + esc(s.image.original_name) + ' · ' + fmtBytes(s.image.size) + '</span>' +
+                    '<span class="spacer"></span>' +
+                    '<a class="btn btn-sm btn-outline" download="' + esc(s.image.original_name) + '" href="' + s.image.dataUrl + '">Unduh</a>' +
+                  '</div>' +
+                  '<p class="tiny muted" style="margin-top:.5rem">Di produksi file tidak punya URL publik: disajikan via <code>/admin/files/{id}</code> setelah cek role.</p>'
+                : '<p class="muted small">Tidak ada gambar.</p>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card" style="margin-top:1rem"><div class="card-head"><h2>Jejak audit</h2></div>' +
+          '<div class="card-body">' +
+            '<dl class="dl">' +
+              '<div><dt>IP address</dt><dd class="mono">' + esc(s.ip_address) + '</dd></div>' +
+              '<div><dt>Waktu kirim</dt><dd>' + fmtDate(s.submitted_at) + '</dd></div>' +
+              '<div class="full"><dt>User agent</dt><dd class="tiny muted">' + esc(s.user_agent) + '</dd></div>' +
+            '</dl>' +
+          '</div>' +
+        '</div>' +
+      '</main>' +
+    '</div>';
+  }
+
+  /* =========================================================
+     View: member accounts
+     ========================================================= */
+  function memberListRows(params) {
+    const q = (params.get('q') || '').toLowerCase().trim();
+    const st = params.get('status') || '';
+    return db.members
+      .filter((m) => {
+        if (!q) return true;
+        return (m.code + ' ' + (m.label || '')).toLowerCase().includes(q);
+      })
+      .filter((m) => !st || memberStatus(m).key === st)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  }
+
+  function viewMembers(params) {
+    const all = memberListRows(params);
+    const page = Math.max(1, Math.min(parseInt(params.get('page') || '1', 10) || 1, Math.max(1, Math.ceil(all.length / PER_PAGE))));
+    const slice = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    const q = params.get('q') || '';
+    const st = params.get('status') || '';
+
+    const rows = slice.length ? slice.map((m) => {
+      const stt = memberStatus(m);
+      const sub = db.submissions.find((s) => s.member_id === m.id && !s.deleted_at);
+      let actions = '<a class="btn btn-sm btn-ghost" href="#/admin/submissions/' + (sub ? sub.id : '') + '" ' + (sub ? '' : 'style="pointer-events:none;opacity:.4"') + '>Lihat data</a>';
+      if (stt.key === 'active') {
+        actions += '<button class="btn btn-sm btn-outline" data-action="disable-member" data-id="' + m.id + '">Nonaktifkan</button>' +
+                   '<button class="btn btn-sm btn-danger" data-action="delete-member" data-id="' + m.id + '">Hapus</button>';
+      } else if (stt.key === 'disabled') {
+        actions += '<button class="btn btn-sm btn-outline" data-action="enable-member" data-id="' + m.id + '">Aktifkan</button>' +
+                   '<button class="btn btn-sm btn-danger" data-action="delete-member" data-id="' + m.id + '">Hapus</button>';
+      }
+      return '<tr>' +
+        '<td><span class="cell-code">' + esc(m.code) + '</span></td>' +
+        '<td class="small">' + (esc(m.label) || '<span class="muted">—</span>') + '</td>' +
+        '<td><span class="badge ' + stt.cls + '">' + stt.label + '</span></td>' +
+        '<td class="small nowrap">' + fmtDay(m.created_at) + '</td>' +
+        '<td class="small nowrap">' + (m.expires_at ? fmtDay(m.expires_at) : '<span class="muted">Tanpa batas</span>') + '</td>' +
+        '<td class="nowrap">' + actions + '</td>' +
+      '</tr>';
+    }).join('') :
+      '<tr><td colspan="6"><div class="center muted" style="padding:2rem 1rem">Tidak ada akun yang cocok.</div></td></tr>';
+
+    const counts = { active: 0, used: 0, disabled: 0, expired: 0 };
+    db.members.forEach((m) => { counts[memberStatus(m).key]++; });
+
+    const chip = (key, label) => {
+      const p = new URLSearchParams();
+      if (q) p.set('q', q);
+      if (key) p.set('status', key);
+      return '<a class="chip' + (st === key ? ' on' : '') + '" href="#/admin/members' + (p.toString() ? '?' + p.toString() : '') + '">' +
+        label + '</a>';
+    };
+
+    return '<div class="page">' + adminNav('members') +
+      '<main class="page-body wide">' +
+        '<div class="page-head">' +
+          '<div><span class="eyebrow">Manajemen akun</span><h1>Akun Member</h1>' +
+            '<p class="muted small">' + db.members.length + ' akun · password asli hanya ditampilkan sekali saat dibuat.</p></div>' +
+          '<span class="spacer"></span>' +
+          '<a class="btn btn-primary" href="#/admin/members/create">+ Buat akun</a>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<form class="filters" id="memberFilter" style="grid-template-columns:1.6fr auto">' +
+            '<div class="field"><label class="label" for="mq">Cari akun</label>' +
+              '<input class="input" id="mq" name="q" value="' + esc(q) + '" placeholder="User ID atau label penerima"></div>' +
+            (st ? '<input type="hidden" name="status" value="' + esc(st) + '">' : '') +
+            '<div class="row"><button class="btn btn-primary" type="submit">Cari</button>' +
+              '<a class="btn btn-ghost" href="#/admin/members">Reset</a></div>' +
+          '</form>' +
+          '<div style="padding:.8rem 1.1rem;border-bottom:1px solid var(--line);display:flex;gap:.4rem;flex-wrap:wrap">' +
+            chip('', 'Semua (' + db.members.length + ')') +
+            chip('active', 'Belum dipakai (' + counts.active + ')') +
+            chip('used', 'Terpakai (' + counts.used + ')') +
+            chip('disabled', 'Nonaktif (' + counts.disabled + ')') +
+            chip('expired', 'Kedaluwarsa (' + counts.expired + ')') +
+          '</div>' +
+          '<div class="table-wrap"><table class="table"><thead><tr>' +
+            '<th>User ID</th><th>Label</th><th>Status</th><th>Dibuat</th><th>Kedaluwarsa</th><th>Aksi</th>' +
+          '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          pager(all.length, page, '#/admin/members', params) +
+        '</div>' +
+      '</main>' +
+    '</div>';
+  }
+
+  /* =========================================================
+     View: create accounts
+     ========================================================= */
+  function viewCreateMembers() {
+    let batch = null;
+    try { batch = JSON.parse(sessionStorage.getItem(BATCH_KEY) || 'null'); } catch (e) { batch = null; }
+
+    const result = batch && batch.items && batch.items.length ? (
+      '<div class="card" style="margin-top:1rem">' +
+        '<div class="card-head">' +
+          '<div><h2>Kredensial baru (' + batch.items.length + ' akun)</h2>' +
+          '<p class="small muted">Tampil <b>satu kali</b>. Salin atau unduh sekarang — setelah halaman ditutup password tidak bisa dilihat lagi.</p></div>' +
+          '<span class="spacer"></span>' +
+          '<button class="btn btn-sm btn-outline" data-action="copy-credentials">Salin semua</button>' +
+          '<button class="btn btn-sm btn-outline" data-action="download-credentials">Unduh CSV</button>' +
+        '</div>' +
+        '<div class="card-body" style="padding-top:0">' +
+          '<div class="notice notice-warn"><span class="ico">!</span><div>Bagikan lewat jalur aman di luar aplikasi. Setiap akun hanya bisa dipakai satu kali.' +
+            (batch.expires ? ' Berlaku sampai <b>' + fmtDay(batch.expires) + '</b>.' : '') + '</div></div>' +
+          '<div class="table-wrap"><table class="cred-table"><thead><tr>' +
+            '<th>#</th><th>User ID</th><th>Password</th><th>Label</th><th></th>' +
+          '</tr></thead><tbody>' +
+            batch.items.map((it, i) =>
+              '<tr><td class="muted">' + (i + 1) + '</td>' +
+              '<td><span class="cell-code">' + esc(it.code) + '</span></td>' +
+              '<td><span class="mono">' + esc(it.password) + '</span></td>' +
+              '<td class="small">' + (esc(it.label) || '—') + '</td>' +
+              '<td><button class="btn btn-sm btn-ghost" data-action="copy-one" data-code="' + esc(it.code) + '" data-pass="' + esc(it.password) + '">Salin</button></td></tr>'
+            ).join('') +
+          '</tbody></table></div>' +
+          '<div class="row" style="margin-top:1rem">' +
+            '<a class="btn btn-ghost" href="#/admin/members">Lihat daftar akun</a>' +
+            '<span class="spacer"></span>' +
+            '<button class="btn btn-primary" data-action="finish-batch">Selesai &amp; hapus dari layar</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    ) : '';
+
+    return '<div class="page">' + adminNav('members') +
+      '<main class="page-body">' +
+        '<div class="page-head">' +
+          '<div><a class="small" href="#/admin/members">← Akun member</a>' +
+            '<h1 style="margin-top:.4rem">Buat Akun Undangan</h1>' +
+            '<p class="muted small">User ID dan password dibuat otomatis. Cocok untuk pembuatan massal.</p></div>' +
+        '</div>' +
+
+        '<form class="card" id="createForm" novalidate>' +
+          '<div class="card-body">' +
+            '<div class="grid-2">' +
+              '<div class="field" data-field="qty">' +
+                '<label class="label" for="qty">Jumlah akun<span class="req">*</span></label>' +
+                '<input class="input" id="qty" name="qty" type="number" min="1" max="50" value="1" required>' +
+                '<div class="hint">1–50 akun per pembuatan.</div>' +
+                '<div class="err-msg" data-error-for="qty"></div>' +
+              '</div>' +
+              '<div class="field" data-field="days">' +
+                '<label class="label" for="days">Masa berlaku<span class="opt">opsional</span></label>' +
+                '<div class="row" style="flex-wrap:nowrap">' +
+                  '<input class="input" id="days" name="days" type="number" min="1" max="365" placeholder="Tanpa batas">' +
+                  '<span class="small muted nowrap">hari</span>' +
+                '</div>' +
+                '<div class="err-msg" data-error-for="days"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="field" data-field="label">' +
+              '<label class="label" for="labelPrefix">Label penerima<span class="opt">opsional</span></label>' +
+              '<input class="input" id="labelPrefix" name="label" maxlength="80" placeholder="Misal: Undangan RT 04 — nama penerima">' +
+              '<div class="hint">Bila lebih dari satu akun, label diberi nomor urut otomatis.</div>' +
+            '</div>' +
+            '<div class="notice notice-info"><span class="ico">i</span><div>' +
+              'User ID 8 karakter tanpa huruf/angka ambigu (I, O, 0, 1). Password 12 karakter acak. ' +
+              'Keduanya hanya ditampilkan sekali setelah pembuatan.' +
+            '</div></div>' +
+            '<button class="btn btn-primary btn-block" type="submit">Buat akun sekarang</button>' +
+          '</div>' +
+        '</form>' +
+        result +
+      '</main>' +
+    '</div>';
+  }
+
+  function generateAccounts(form) {
+    const qtyEl = form.querySelector('#qty');
+    const daysEl = form.querySelector('#days');
+    const labelEl = form.querySelector('#labelPrefix');
+    const qty = parseInt(qtyEl.value, 10);
+    const days = daysEl.value ? parseInt(daysEl.value, 10) : null;
+    const label = labelEl.value.trim();
+
+    setErr('qty', '');
+    setErr('days', '');
+    if (!qty || qty < 1 || qty > 50) return setErr('qty', 'Jumlah harus antara 1 dan 50.');
+    if (daysEl.value && (!days || days < 1 || days > 365)) return setErr('days', 'Masa berlaku 1–365 hari.');
+
+    const items = [];
+    const used = new Set(db.members.map((m) => m.code));
+    const now = new Date();
+    const expires = days ? new Date(now.getTime() + days * 86400000).toISOString() : null;
+
+    for (let i = 0; i < qty; i++) {
+      let code = makeCode();
+      while (used.has(code)) code = makeCode();
+      used.add(code);
+      const password = makePassword();
+      const itemLabel = label ? (qty > 1 ? label + ' #' + (i + 1) : label) : '';
+      db.members.push({
+        id: uid('m'),
+        code: code,
+        password: password,
+        label: itemLabel,
+        status: 'active',
+        expires_at: expires,
+        used_at: null,
+        created_at: now.toISOString(),
+        created_by: 'admin'
+      });
+      items.push({ code: code, password: password, label: itemLabel });
+    }
+
+    if (!saveDB()) return;
+    try {
+      sessionStorage.setItem(BATCH_KEY, JSON.stringify({ items: items, expires: expires }));
+    } catch (e) {}
+    render();
+    toast(qty + ' akun berhasil dibuat', 'ok');
+  }
+
+  /* =========================================================
+     View: 403 / 404
+     ========================================================= */
+  function viewForbidden() {
+    return memberShell(
+      '<div class="card" style="max-width:460px;margin:1.5rem auto;text-align:center"><div class="card-body">' +
+        '<div class="success-icon" style="background:var(--bad-soft);color:var(--bad);border-color:#f3c6c6">403</div>' +
+        '<h1 style="font-size:1.35rem">Akses ditolak</h1>' +
+        '<p class="muted small" style="margin-top:.5rem">Area ini khusus admin. Akun member tidak memiliki akses ke dashboard.</p>' +
+        '<div class="row" style="justify-content:center;margin-top:1.2rem">' +
+          '<a class="btn btn-ghost" href="#/form">Kembali ke formulir</a>' +
+          '<button class="btn btn-primary" data-action="member-logout">Keluar</button>' +
+        '</div>' +
+      '</div></div>'
+    );
+  }
+
+  function viewNotFound() {
+    return '<div class="page"><div class="auth-wrap"><div class="card card-pad center" style="max-width:420px">' +
+      '<h1 style="font-size:1.3rem">Halaman tidak ditemukan</h1>' +
+      '<p class="muted small" style="margin:.5rem 0 1rem">Tautan mungkin salah atau sudah tidak berlaku.</p>' +
+      '<a class="btn btn-primary" href="#/login">Kembali ke login</a>' +
+      '</div></div></div>';
+  }
+
+  /* =========================================================
+     Event delegation
+     ========================================================= */
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.getAttribute('data-action');
+    const id = el.getAttribute('data-id');
+
+    if (action === 'admin-logout') {
+      session = {};
+      saveSession();
+      toast('Anda sudah keluar');
+      go('#/admin/login');
+      return;
+    }
+
+    if (action === 'member-logout') {
+      session = {};
+      saveSession();
+      toast('Anda keluar. Akun masih bisa dipakai sebelum dikirim.');
+      go('#/login');
+      return;
+    }
+
+    if (action === 'lightbox') {
+      const s = db.submissions.find((x) => x.id === id);
+      if (s && s.image) openLightbox(s.image.dataUrl, s.full_name + ' — ' + s.image.original_name, s.image.original_name);
+      return;
+    }
+
+    if (action === 'delete-submission') {
+      const s = db.submissions.find((x) => x.id === id);
+      if (!s) return;
+      openModal({
+        title: 'Hapus data ini?',
+        body: '<p>Data <b>' + esc(s.full_name) + '</b> akan dihapus (soft delete) dan hilang dari dashboard. Akun member tetap berstatus terpakai.</p>',
+        confirmText: 'Ya, hapus',
+        danger: true,
+        onConfirm: () => {
+          s.deleted_at = new Date().toISOString();
+          saveDB();
+          toast('Data dihapus (soft delete)', 'ok');
+          go('#/admin');
+        }
+      });
+      return;
+    }
+
+    if (action === 'disable-member') {
+      const m = db.members.find((x) => x.id === id);
+      if (!m) return;
+      openModal({
+        title: 'Nonaktifkan akun?',
+        body: '<p>Akun <b class="mono">' + esc(m.code) + '</b> tidak akan bisa login sampai diaktifkan kembali.</p>',
+        confirmText: 'Nonaktifkan',
+        onConfirm: () => {
+          m.status = 'disabled';
+          saveDB();
+          toast('Akun dinonaktifkan', 'ok');
+          render();
+        }
+      });
+      return;
+    }
+
+    if (action === 'enable-member') {
+      const m = db.members.find((x) => x.id === id);
+      if (!m) return;
+      m.status = 'active';
+      saveDB();
+      toast('Akun diaktifkan kembali', 'ok');
+      render();
+      return;
+    }
+
+    if (action === 'delete-member') {
+      const m = db.members.find((x) => x.id === id);
+      if (!m) return;
+      if (m.status === 'used') {
+        toast('Akun terpakai tidak dapat dihapus. Data submission tetap tersimpan.', 'err');
+        return;
+      }
+      openModal({
+        title: 'Hapus akun?',
+        body: '<p>Akun <b class="mono">' + esc(m.code) + '</b> akan dihapus permanen dan tidak bisa dipakai lagi.</p>',
+        confirmText: 'Ya, hapus akun',
+        danger: true,
+        onConfirm: () => {
+          db.members = db.members.filter((x) => x.id !== m.id);
+          saveDB();
+          if (session.memberId === m.id) { session = {}; saveSession(); }
+          toast('Akun dihapus', 'ok');
+          render();
+        }
+      });
+      return;
+    }
+
+    if (action === 'copy-one') {
+      copyText('User ID: ' + el.getAttribute('data-code') + '\nPassword: ' + el.getAttribute('data-pass'), 'Kredensial disalin');
+      return;
+    }
+
+    if (action === 'copy-credentials') {
+      let batch = null;
+      try { batch = JSON.parse(sessionStorage.getItem(BATCH_KEY) || 'null'); } catch (err) { batch = null; }
+      if (!batch) return;
+      copyText(batch.items.map((it) => it.code + ',' + it.password + ',' + (it.label || '')).join('\n'), 'Semua kredensial disalin');
+      return;
+    }
+
+    if (action === 'download-credentials') {
+      let batch = null;
+      try { batch = JSON.parse(sessionStorage.getItem(BATCH_KEY) || 'null'); } catch (err) { batch = null; }
+      if (!batch) return;
+      const lines = ['user_id,password,label,expires_at'];
+      batch.items.forEach((it) => {
+        lines.push([it.code, it.password, '"' + (it.label || '').replace(/"/g, '""') + '"', batch.expires || ''].join(','));
+      });
+      download('kredensial-member-' + new Date().toISOString().slice(0, 10) + '.csv', lines.join('\r\n'));
+      toast('CSV diunduh', 'ok');
+      return;
+    }
+
+    if (action === 'finish-batch') {
+      sessionStorage.removeItem(BATCH_KEY);
+      go('#/admin/members');
+      return;
+    }
+
+    if (action === 'remove-upload') {
+      upload = null;
+      const input = document.getElementById('imageInput');
+      if (input) input.value = '';
+      renderPreview();
+      setErr('image', '');
+      return;
+    }
+
+    if (action === 'export-csv') {
+      const rows = filteredSubmissions(new URLSearchParams(location.hash.split('?')[1] || ''));
+      const lines = ['tanggal,user_id,nama,hp,email,alamat,keterangan'];
+      rows.forEach((s) => {
+        lines.push([fmtDate(s.submitted_at), s.member_code, s.full_name, s.phone, s.email, s.address, s.notes]
+          .map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
+      });
+      download('data-masuk.csv', lines.join('\r\n'));
+      toast('CSV diunduh', 'ok');
+      return;
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (form.id === 'memberLogin') {
+      e.preventDefault();
+      handleMemberLogin(form);
+    } else if (form.id === 'adminLogin') {
+      e.preventDefault();
+      handleAdminLogin(form);
+    } else if (form.id === 'formMember') {
+      e.preventDefault();
+      submitMemberForm(form);
+    } else if (form.id === 'filterForm') {
+      e.preventDefault();
+      const p = new URLSearchParams();
+      const q = form.querySelector('#fq').value.trim();
+      const from = form.querySelector('#ffrom').value;
+      const to = form.querySelector('#fto').value;
+      if (q) p.set('q', q);
+      if (from) p.set('from', from);
+      if (to) p.set('to', to);
+      go('#/admin' + (p.toString() ? '?' + p.toString() : ''));
+    } else if (form.id === 'memberFilter') {
+      e.preventDefault();
+      const p = new URLSearchParams();
+      const q = form.querySelector('#mq').value.trim();
+      const st = form.querySelector('input[name="status"]');
+      if (q) p.set('q', q);
+      if (st && st.value) p.set('status', st.value);
+      go('#/admin/members' + (p.toString() ? '?' + p.toString() : ''));
+    } else if (form.id === 'createForm') {
+      e.preventDefault();
+      generateAccounts(form);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'imageInput') {
+      const f = e.target.files && e.target.files[0];
+      if (f) readImage(f);
+    }
+  });
+
+  document.addEventListener('dragover', (e) => {
+    const dz = e.target.closest('#dropzone');
+    if (dz) { e.preventDefault(); dz.classList.add('drag'); }
+  });
+  document.addEventListener('dragleave', (e) => {
+    const dz = e.target.closest('#dropzone');
+    if (dz) dz.classList.remove('drag');
+  });
+  document.addEventListener('drop', (e) => {
+    const dz = e.target.closest('#dropzone');
+    if (!dz) return;
+    e.preventDefault();
+    dz.classList.remove('drag');
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readImage(f);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal();
+      const lb = document.querySelector('.lightbox');
+      if (lb) lb.remove();
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.id === 'dropzone') {
+      e.preventDefault();
+      document.getElementById('imageInput').click();
+    }
+  });
+
+  // klik dropzone
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#dropzone')) {
+      const input = document.getElementById('imageInput');
+      if (input) input.click();
+    }
+  });
+
+  // perbarui aktivitas sesi member saat mengetik
+  document.addEventListener('input', () => {
+    if (session.memberId) {
+      session.lastActive = Date.now();
+      saveSession();
+    }
+  }, true);
+
+  // demo panel
+  const fab = document.getElementById('fab');
+  const panel = document.getElementById('demoPanel');
+  fab.addEventListener('click', () => panel.classList.toggle('show'));
+  document.getElementById('resetDemo').addEventListener('click', () => {
+    openModal({
+      title: 'Reset data demo?',
+      body: '<p>Semua akun dan data kiriman yang Anda buat di prototipe ini akan dihapus dan diganti data contoh awal.</p>',
+      confirmText: 'Ya, reset',
+      danger: true,
+      onConfirm: () => {
+        localStorage.removeItem(DB_KEY);
+        sessionStorage.clear();
+        db = loadDB();
+        session = {};
+        saveSession();
+        panel.classList.remove('show');
+        go('#/login');
+        toast('Data demo direset', 'ok');
+      }
+    });
+  });
+
+  /* =========================================================
+     Boot
+     ========================================================= */
+  db = loadDB();
+  session = loadSession();
+  window.addEventListener('hashchange', render);
+  if (!location.hash) location.hash = '#/login';
+  render();
+})();
+</script>
+</body>
+</html>
