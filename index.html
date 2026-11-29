@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sekali Isi — Prototipe Form &amp; Upload Gambar</title>
+<title>Formy — Form &amp; Upload Gambar</title>
 <style>
 :root{
   --bg:#f4f6fb; --surface:#fff; --ink:#0f172a; --muted:#64748b; --faint:#94a3b8;
@@ -728,13 +728,13 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
      ========================================================= */
   function adminNav(active) {
     return '<header class="topbar"><div class="topbar-inner">' +
-      '<a class="brand" href="#/admin"><span class="brand-mark">SI</span> Sekali Isi</a>' +
+      '<a class="brand" href="#/admin"><span class="brand-mark">F</span> Formy</a>' +
       '<nav class="nav">' +
         '<a class="nav-link' + (active === 'data' ? ' active' : '') + '" href="#/admin">Data Masuk</a>' +
         '<a class="nav-link' + (active === 'members' ? ' active' : '') + '" href="#/admin/members">Akun Member</a>' +
       '</nav>' +
       '<span class="spacer"></span>' +
-      '<span class="who">admin@sekaliisi</span>' +
+      '<span class="who">admin@formy.id</span>' +
       '<button class="btn btn-ghost btn-sm" data-action="admin-logout">Keluar</button>' +
     '</div></header>';
   }
@@ -742,7 +742,7 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
   function memberShell(inner) {
     return '<div class="page">' +
       '<header class="topbar"><div class="topbar-inner" style="max-width:720px">' +
-        '<span class="brand"><span class="brand-mark">SI</span> Sekali Isi</span>' +
+        '<span class="brand"><span class="brand-mark">F</span> Formy</span>' +
         '<span class="spacer"></span>' +
         '<span class="who" style="display:inline">Member</span>' +
       '</div></header>' +
@@ -752,7 +752,7 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
 
   function brandHead() {
     return '<div class="auth-head">' +
-      '<span class="brand"><span class="brand-mark">SI</span> Sekali Isi</span>' +
+      '<span class="brand"><span class="brand-mark">F</span> Formy</span>' +
       '<h1>Formulir Undangan</h1>' +
       '<p>Isi data sekali, kirim, selesai.</p>' +
     '</div>';
@@ -1181,7 +1181,7 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
   function viewAdminLogin() {
     return '<div class="auth-wrap"><div style="width:100%;max-width:420px">' +
       '<div class="auth-head">' +
-        '<span class="brand"><span class="brand-mark">SI</span> Sekali Isi</span>' +
+        '<span class="brand"><span class="brand-mark">F</span> Formy</span>' +
         '<h1>Login Admin</h1>' +
         '<p>Kelola akun undangan dan data masuk.</p>' +
       '</div>' +
@@ -1190,7 +1190,7 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
           '<div id="adminAlert"></div>' +
           '<div class="field" data-field="aemail">' +
             '<label class="label" for="adminEmail">Email admin<span class="req">*</span></label>' +
-            '<input class="input" id="adminEmail" name="email" autocomplete="username" placeholder="admin@sekaliisi.id" required>' +
+            '<input class="input" id="adminEmail" name="email" autocomplete="username" placeholder="admin@formy.id" required>' +
             '<div class="err-msg" data-error-for="aemail"></div>' +
           '</div>' +
           '<div class="field" data-field="apass">' +
@@ -1222,7 +1222,7 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
     if (!email) return setErr('aemail', 'Email wajib diisi.');
     if (!pass) return setErr('apass', 'Password wajib diisi.');
 
-    const validEmail = email === 'admin' || email === 'admin@sekaliisi.id';
+    const validEmail = email === 'admin' || email === 'admin@formy.id';
     if (!validEmail || pass !== 'admin123') {
       rlHit(key);
       setErr('apass', 'Email atau password admin salah.');
@@ -1234,7 +1234,7 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
       return;
     }
 
-    session = { admin: true, adminEmail: 'admin@sekaliisi.id', lastActive: Date.now() };
+    session = { admin: true, adminEmail: 'admin@formy.id', lastActive: Date.now() };
     saveSession();
     toast('Selamat datang, admin', 'ok');
     go('#/admin');
